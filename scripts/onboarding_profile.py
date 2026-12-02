@@ -8,15 +8,30 @@ import synthetic_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def prometheus_with_redis(registry):
+    """Shared Redis exporters are unauthenticated: scrape them only over the private
+    diddi-general-redis network, outside the bearer-authenticated registry loop."""
+    config = render.prometheus(registry)
+    for component, host in (('redis-events', 'diddi-general-redis-staging-redis-events-exporter-1'),
+                            ('redis-cache', 'diddi-general-redis-staging-redis-cache-exporter-1')):
+        config['scrape_configs'].append({
+            'job_name': 'service-diddi-general-redis-' + component[6:],
+            'metrics_path': '/metrics', 'sample_limit': 20000,
+            'static_configs': [{'targets': [host + ':9121'], 'labels': {
+                'service_name': 'diddi-general-redis', 'environment': 'staging',
+                'deployment_id': 'diddi-general-redis-staging', 'component': component}}]})
+    return config
+
 def outputs():
     source = synthetic_profile.outputs()
     registry = json.loads(source['config/synthetic/services.json'])
     targets = {
         'diddifree-id': ('DiddiFreeID team', 'diddi-auth-app-1:8000', '/metrics', '/health/ready'),
         'diddisend': ('DiddiSend team', 'diddisend-backend-api-1:8000', '/internal/metrics', '/ready'),
+        'diddifood': ('diddifood team', 'diddifood-backend-api-1:8000', '/metrics', '/health/ready'),
     }
     for service in registry['services']:
-        if service['id'] in ('diddigo', 'diddipay'):
+        if service['id'] in ('diddigo', 'diddipay', 'diddifood'):
             service['otlp']['enabled'] = True
             service['owner'] = service['id'] + ' team'
         if service['id'] not in targets:
@@ -25,7 +40,7 @@ def outputs():
         service.update(owner=owner, state='inventoried')
         service['otlp']['enabled'] = True
         service['health'] = dict(enabled=True, url='http://' + host + health, isolated_network=True)
-        service['metrics'].update(enabled=service['id'] == 'diddisend', url='http://' + host + metrics, isolated_network=True)
+        service['metrics'].update(enabled=service['id'] in ('diddisend', 'diddifood'), url='http://' + host + metrics, isolated_network=True)
     # Public endpoints explicitly authorized for the staging MVP.
     public_metrics = {
         'diddifree-id': (18010, '/metrics'),
@@ -65,7 +80,7 @@ def outputs():
     nginx = nginx.rsplit('}', 1)[0] + private + '}\n'
     result = {
         'config/onboarding/services.json': json.dumps(registry, indent=2) + '\n',
-        'config/onboarding/prometheus.yaml': yaml.safe_dump(render.prometheus(registry), sort_keys=False),
+        'config/onboarding/prometheus.yaml': yaml.safe_dump(prometheus_with_redis(registry), sort_keys=False),
         'config/onboarding/config.alloy': render.alloy(registry),
         'config/onboarding/nginx.conf': nginx,
     }

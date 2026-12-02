@@ -37,6 +37,11 @@ class OnboardingTests(unittest.TestCase):
                 self.assertFalse(s['logs']['enabled'])
                 for signal in ('logs', 'traces'):
                     self.assertIn('/otlp/diddipay/v1/' + signal, output['config/onboarding/nginx.conf'])
+            elif s['id'] == 'diddifood':
+                self.assertTrue(s['otlp']['enabled'])
+                self.assertTrue(s['metrics']['enabled'])
+                for signal in ('logs', 'traces'):
+                    self.assertIn('location = /otlp/diddifood/v1/' + signal, output['config/onboarding/nginx.conf'])
             elif s['id'] == 'diddicomms':
                 self.assertTrue(s['metrics']['enabled'])
                 self.assertFalse(any(s[k]['enabled'] for k in ('health','otlp','logs')))
@@ -96,3 +101,15 @@ class OnboardingTests(unittest.TestCase):
         identity['logs']['sources'][0]['path'] += '.1'
         with self.assertRaises(ValueError):
             render.validate(registry)
+
+    def test_shared_redis_exporters_scraped_on_private_network_only(self):
+        prom = yaml.safe_load(onboarding_profile.outputs()['config/onboarding/prometheus.yaml'])
+        jobs = {j['job_name']: j for j in prom['scrape_configs']}
+        for name in ('service-diddi-general-redis-events', 'service-diddi-general-redis-cache'):
+            self.assertNotIn('authorization', jobs[name])
+            self.assertTrue(jobs[name]['static_configs'][0]['targets'][0].endswith(':9121'))
+        cfg = yaml.safe_load(portainer.render())
+        self.assertIn('source-redis', cfg['services']['prometheus']['networks'])
+        for name in ('gateway', 'blackbox', 'grafana', 'loki', 'tempo', 'alloy'):
+            self.assertNotIn('source-redis', cfg['services'][name]['networks'])
+

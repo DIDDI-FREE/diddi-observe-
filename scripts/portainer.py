@@ -59,13 +59,14 @@ def render():
     services['synthetic'] = pilot_service()
     services['synthetic']['profiles'] = ['synthetic']
     # Local defaults create isolated test networks; staging opts into existing ones.
-    for key in ('id', 'send'):
+    for key in ('id', 'send', 'redis'):
         network = 'source-' + key
         config['networks'][network] = {
             'name': '${OBSERVE_' + key.upper() + '_NETWORK:-diddi-observe-' + key + '-local}',
             'external': '${OBSERVE_SOURCE_NETWORKS_EXTERNAL:-false}',
         }
-        for name in ('prometheus', 'blackbox', 'gateway'):
+        # The shared Redis network is only for scraping its exporters.
+        for name in (('prometheus',) if key == 'redis' else ('prometheus', 'blackbox', 'gateway')):
             services[name]['networks'].append(network)
     return yaml.safe_dump(config, sort_keys=False)
 

@@ -180,6 +180,43 @@ scrape_configs:
       environment: staging
       deployment_id: diddicomms-staging
       component: api
+- job_name: service-diddifood
+  scheme: http
+  metrics_path: /metrics
+  sample_limit: 20000
+  authorization:
+    credentials_file: /run/secrets/diddifood.metrics
+  static_configs:
+  - targets:
+    - diddifood-backend-api-1:8000
+    labels:
+      service_name: diddifood
+      environment: staging
+      deployment_id: diddifood-staging
+      component: api
+- job_name: health-diddifood
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - http://diddifood-backend-api-1:8000/health/ready
+    labels:
+      service_name: diddifood
+      environment: staging
+      deployment_id: diddifood-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
 - job_name: service-synthetic
   scheme: http
   metrics_path: /metrics
@@ -217,3 +254,25 @@ scrape_configs:
     target_label: instance
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddi-general-redis-events
+  metrics_path: /metrics
+  sample_limit: 20000
+  static_configs:
+  - targets:
+    - diddi-general-redis-staging-redis-events-exporter-1:9121
+    labels:
+      service_name: diddi-general-redis
+      environment: staging
+      deployment_id: diddi-general-redis-staging
+      component: redis-events
+- job_name: service-diddi-general-redis-cache
+  metrics_path: /metrics
+  sample_limit: 20000
+  static_configs:
+  - targets:
+    - diddi-general-redis-staging-redis-cache-exporter-1:9121
+    labels:
+      service_name: diddi-general-redis
+      environment: staging
+      deployment_id: diddi-general-redis-staging
+      component: redis-cache

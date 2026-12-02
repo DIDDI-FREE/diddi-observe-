@@ -35,6 +35,7 @@ services:
     - backend
     - source-id
     - source-send
+    - source-redis
     volumes:
     - prometheus-data:/prometheus
     - metrics-secret:/run/secrets:ro
@@ -290,6 +291,9 @@ networks:
     external: ${OBSERVE_SOURCE_NETWORKS_EXTERNAL:-false}
   source-send:
     name: ${OBSERVE_SEND_NETWORK:-diddi-observe-send-local}
+    external: ${OBSERVE_SOURCE_NETWORKS_EXTERNAL:-false}
+  source-redis:
+    name: ${OBSERVE_REDIS_NETWORK:-diddi-observe-redis-local}
     external: ${OBSERVE_SOURCE_NETWORKS_EXTERNAL:-false}
 volumes:
   grafana-data: {}
