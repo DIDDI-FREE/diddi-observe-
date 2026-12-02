@@ -37,6 +37,11 @@ class OnboardingTests(unittest.TestCase):
                 self.assertFalse(s['logs']['enabled'])
                 for signal in ('logs', 'traces'):
                     self.assertIn('/otlp/diddipay/v1/' + signal, output['config/onboarding/nginx.conf'])
+            elif s['id'] == 'diddifood':
+                self.assertTrue(s['otlp']['enabled'])
+                self.assertTrue(s['metrics']['enabled'])
+                for signal in ('logs', 'traces'):
+                    self.assertIn('location = /otlp/diddifood/v1/' + signal, output['config/onboarding/nginx.conf'])
             elif s['id'] == 'diddicomms':
                 self.assertTrue(s['metrics']['enabled'])
                 self.assertFalse(any(s[k]['enabled'] for k in ('health','otlp','logs')))

@@ -180,22 +180,26 @@
       "environment": "staging",
       "deployment_id": "diddifood-staging",
       "component": "api",
-      "owner": "",
+      "owner": "diddifood team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
-        "enabled": false,
+        "enabled": true,
         "auth": "bearer",
-        "known_path": "/metrics"
+        "known_path": "/metrics",
+        "url": "http://diddifood-backend-api-1:8000/metrics",
+        "isolated_network": true
       },
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "logs": {
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "http://diddifood-backend-api-1:8000/health/ready",
+        "isolated_network": true
       }
     },
     {

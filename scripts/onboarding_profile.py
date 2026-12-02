@@ -14,9 +14,10 @@ def outputs():
     targets = {
         'diddifree-id': ('DiddiFreeID team', 'diddi-auth-app-1:8000', '/metrics', '/health/ready'),
         'diddisend': ('DiddiSend team', 'diddisend-backend-api-1:8000', '/internal/metrics', '/ready'),
+        'diddifood': ('diddifood team', 'diddifood-backend-api-1:8000', '/metrics', '/health/ready'),
     }
     for service in registry['services']:
-        if service['id'] in ('diddigo', 'diddipay'):
+        if service['id'] in ('diddigo', 'diddipay', 'diddifood'):
             service['otlp']['enabled'] = True
             service['owner'] = service['id'] + ' team'
         if service['id'] not in targets:
@@ -25,7 +26,7 @@ def outputs():
         service.update(owner=owner, state='inventoried')
         service['otlp']['enabled'] = True
         service['health'] = dict(enabled=True, url='http://' + host + health, isolated_network=True)
-        service['metrics'].update(enabled=service['id'] == 'diddisend', url='http://' + host + metrics, isolated_network=True)
+        service['metrics'].update(enabled=service['id'] in ('diddisend', 'diddifood'), url='http://' + host + metrics, isolated_network=True)
     # Public endpoints explicitly authorized for the staging MVP.
     public_metrics = {
         'diddifree-id': (18010, '/metrics'),
