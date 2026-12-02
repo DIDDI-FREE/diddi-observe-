@@ -254,3 +254,25 @@ scrape_configs:
     target_label: instance
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddi-general-redis-events
+  metrics_path: /metrics
+  sample_limit: 20000
+  static_configs:
+  - targets:
+    - diddi-general-redis-staging-redis-events-exporter-1:9121
+    labels:
+      service_name: diddi-general-redis
+      environment: staging
+      deployment_id: diddi-general-redis-staging
+      component: redis-events
+- job_name: service-diddi-general-redis-cache
+  metrics_path: /metrics
+  sample_limit: 20000
+  static_configs:
+  - targets:
+    - diddi-general-redis-staging-redis-cache-exporter-1:9121
+    labels:
+      service_name: diddi-general-redis
+      environment: staging
+      deployment_id: diddi-general-redis-staging
+      component: redis-cache

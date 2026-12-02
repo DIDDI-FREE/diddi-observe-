@@ -8,6 +8,20 @@ import synthetic_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def prometheus_with_redis(registry):
+    """Shared Redis exporters are unauthenticated: scrape them only over the private
+    diddi-general-redis network, outside the bearer-authenticated registry loop."""
+    config = render.prometheus(registry)
+    for component, host in (('redis-events', 'diddi-general-redis-staging-redis-events-exporter-1'),
+                            ('redis-cache', 'diddi-general-redis-staging-redis-cache-exporter-1')):
+        config['scrape_configs'].append({
+            'job_name': 'service-diddi-general-redis-' + component[6:],
+            'metrics_path': '/metrics', 'sample_limit': 20000,
+            'static_configs': [{'targets': [host + ':9121'], 'labels': {
+                'service_name': 'diddi-general-redis', 'environment': 'staging',
+                'deployment_id': 'diddi-general-redis-staging', 'component': component}}]})
+    return config
+
 def outputs():
     source = synthetic_profile.outputs()
     registry = json.loads(source['config/synthetic/services.json'])
@@ -66,7 +80,7 @@ def outputs():
     nginx = nginx.rsplit('}', 1)[0] + private + '}\n'
     result = {
         'config/onboarding/services.json': json.dumps(registry, indent=2) + '\n',
-        'config/onboarding/prometheus.yaml': yaml.safe_dump(render.prometheus(registry), sort_keys=False),
+        'config/onboarding/prometheus.yaml': yaml.safe_dump(prometheus_with_redis(registry), sort_keys=False),
         'config/onboarding/config.alloy': render.alloy(registry),
         'config/onboarding/nginx.conf': nginx,
     }
