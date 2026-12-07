@@ -288,6 +288,8 @@ services:
     profiles:
     - synthetic
 networks:
+  nginx-proxy-manager_default:
+    external: true
   backend:
     internal: true
   frontend: {}
