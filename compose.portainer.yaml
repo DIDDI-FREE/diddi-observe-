@@ -147,6 +147,7 @@ services:
     - backend
     - source-id
     - source-send
+    - nginx-proxy-manager_default
     volumes:
     - gateway-secret:/etc/nginx/tls:ro
     - gateway-secret:/etc/nginx/auth:ro
@@ -158,9 +159,12 @@ services:
     security_opt:
     - no-new-privileges:true
     mem_limit: 512m
-    ports:
-    - ${OBSERVE_BIND:-127.0.0.1}:${OBSERVE_PORT:-19443}:8443
-    - ${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080
+    # ports:
+    # - ${OBSERVE_BIND:-127.0.0.1}:${OBSERVE_PORT:-19443}:8443
+    # - ${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080
+    expose:
+      - "8443"
+      - "8080"
     depends_on:
       grafana:
         condition: service_started
