@@ -14,9 +14,7 @@
         "enabled": true,
         "auth": "bearer",
         "known_path": "/metrics",
-        "url": "http://169.58.70.37:18010/metrics",
-        "isolated_network": false,
-        "public_http_mvp": true
+        "url": "https://auth-staging.diddifree.com/metrics"
       },
       "otlp": {
         "enabled": true
@@ -37,8 +35,7 @@
       },
       "health": {
         "enabled": true,
-        "url": "http://diddi-auth-app-1:8000/health/ready",
-        "isolated_network": true
+        "url": "https://auth-staging.diddifree.com/health/ready"
       }
     },
     {
@@ -54,9 +51,7 @@
         "enabled": true,
         "auth": "bearer",
         "known_path": "/metrics",
-        "url": "http://169.58.70.37:18000/metrics",
-        "isolated_network": false,
-        "public_http_mvp": true
+        "url": "https://go-staging.diddifree.com/metrics"
       },
       "otlp": {
         "enabled": true
@@ -65,7 +60,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://go-staging.diddifree.com/ready"
       }
     },
     {
@@ -74,15 +70,14 @@
       "environment": "staging",
       "deployment_id": "diddisend-staging",
       "component": "api",
-      "owner": "DiddiSend team",
+      "owner": "diddisend team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
         "enabled": true,
         "auth": "bearer",
         "known_path": "/internal/metrics",
-        "url": "http://diddisend-backend-api-1:8000/internal/metrics",
-        "isolated_network": true
+        "url": "https://diddisend-api-staging.diddifree.com/internal/metrics"
       },
       "otlp": {
         "enabled": true
@@ -92,8 +87,7 @@
       },
       "health": {
         "enabled": true,
-        "url": "http://diddisend-backend-api-1:8000/ready",
-        "isolated_network": true
+        "url": "https://diddisend-api-staging.diddifree.com/ready"
       }
     },
     {
@@ -109,9 +103,7 @@
         "enabled": true,
         "auth": "bearer",
         "known_path": "/internal/metrics",
-        "url": "http://169.58.70.37:48213/internal/metrics",
-        "isolated_network": false,
-        "public_http_mvp": true
+        "url": "https://pay-api-staging.diddifree.com/internal/metrics"
       },
       "otlp": {
         "enabled": true
@@ -120,7 +112,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://pay-api-staging.diddifree.com/payfund/v1/ready"
       }
     },
     {
@@ -136,9 +129,7 @@
         "enabled": true,
         "auth": "bearer",
         "known_path": "/internal/metrics",
-        "url": "http://169.58.70.37:8040/internal/metrics",
-        "isolated_network": false,
-        "public_http_mvp": true
+        "url": "https://diddi-comm-staging.diddifree.com/internal/metrics"
       },
       "otlp": {
         "enabled": false
@@ -147,7 +138,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://diddi-comm-staging.diddifree.com/ready"
       }
     },
     {
@@ -156,7 +148,7 @@
       "environment": "staging",
       "deployment_id": "diddifiles-staging",
       "component": "api",
-      "owner": "",
+      "owner": "diddifiles team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
@@ -171,7 +163,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://diddifiles.diddifree.com/health/ready"
       }
     },
     {
@@ -187,8 +180,7 @@
         "enabled": true,
         "auth": "bearer",
         "known_path": "/metrics",
-        "url": "http://diddifood-backend-api-1:8000/metrics",
-        "isolated_network": true
+        "url": "https://diddifood-backend-staging.diddifree.com/metrics"
       },
       "otlp": {
         "enabled": true
@@ -198,8 +190,7 @@
       },
       "health": {
         "enabled": true,
-        "url": "http://diddifood-backend-api-1:8000/health/ready",
-        "isolated_network": true
+        "url": "https://diddifood-backend-staging.diddifree.com/health/ready"
       }
     },
     {
@@ -208,7 +199,7 @@
       "environment": "staging",
       "deployment_id": "diddisupport-staging",
       "component": "api",
-      "owner": "",
+      "owner": "diddisupport team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
@@ -223,7 +214,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://support-backend-staging.diddifree.com/health/ready"
       }
     },
     {
@@ -232,7 +224,7 @@
       "environment": "staging",
       "deployment_id": "diddimap-staging",
       "component": "api",
-      "owner": "",
+      "owner": "diddimap team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
@@ -247,7 +239,8 @@
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://abidjanmaps-backend-staging.diddifree.com/api/v1/health"
       }
     },
     {
@@ -280,22 +273,24 @@
       "environment": "staging",
       "deployment_id": "diddifree-backoffice-staging",
       "component": "api",
-      "owner": "",
+      "owner": "diddifree-backoffice team",
       "state": "inventoried",
       "evidence": [],
       "metrics": {
-        "enabled": false,
+        "enabled": true,
         "auth": "bearer",
-        "known_path": ""
+        "known_path": "",
+        "url": "https://admin-staging.diddifree.com/metrics"
       },
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "logs": {
         "enabled": false
       },
       "health": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://admin-staging.diddifree.com/api/health/ready"
       }
     },
     {
@@ -441,7 +436,32 @@
         "enabled": false
       },
       "health": {
+        "enabled": true,
+        "url": "https://diddishop-backend.diddifree.com/ready"
+      }
+    },
+    {
+      "id": "diddirewards",
+      "name": "diddirewards",
+      "environment": "staging",
+      "deployment_id": "diddirewards-staging",
+      "component": "api",
+      "owner": "DiddiRewards team",
+      "state": "inventoried",
+      "evidence": [],
+      "otlp": {
         "enabled": false
+      },
+      "metrics": {
+        "enabled": false,
+        "auth": "bearer"
+      },
+      "logs": {
+        "enabled": false
+      },
+      "health": {
+        "enabled": true,
+        "url": "https://diddi-rewards-staging.diddifree.com/ready"
       }
     }
   ]
