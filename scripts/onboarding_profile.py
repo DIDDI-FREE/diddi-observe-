@@ -22,52 +22,55 @@ def prometheus_with_redis(registry):
                 'deployment_id': 'diddi-general-redis-staging', 'component': component}}]})
     return config
 
+# Every module is collected on its public HTTPS name (certificate verified).
+# id: (host, readiness path, metrics path or None until the module has an authenticated one)
+TARGETS = {
+    'diddifree-id': ('auth-staging.diddifree.com', '/health/ready', '/metrics'),
+    'diddigo': ('go-staging.diddifree.com', '/ready', '/metrics'),
+    'diddisend': ('diddisend-api-staging.diddifree.com', '/ready', '/internal/metrics'),
+    'diddipay': ('pay-api-staging.diddifree.com', '/payfund/v1/ready', '/internal/metrics'),
+    'diddicomms': ('diddi-comm-staging.diddifree.com', '/ready', '/internal/metrics'),
+    'diddifood': ('diddifood-backend-staging.diddifree.com', '/health/ready', '/metrics'),
+    'diddifree-backoffice': ('admin-staging.diddifree.com', '/api/health/ready', '/metrics'),
+    'diddifiles': ('diddifiles.diddifree.com', '/health/ready', None),
+    'diddisupport': ('support-backend-staging.diddifree.com', '/health/ready', None),
+    'diddimap': ('abidjanmaps-backend-staging.diddifree.com', '/api/v1/health', None),
+    'diddishop': ('diddishop-backend.diddifree.com', '/ready', None),
+    'diddirewards': ('diddi-rewards-staging.diddifree.com', '/ready', None),
+}
+# Each of these needs its own key in OTLP_PASSWORDS_JSON, or the stack does not start.
+OTLP_SOURCES = ('diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
+                'diddifree-backoffice', 'diddishop')
+
+def appended(service_id, name):
+    # Appended after the base registry so existing Alloy receiver ports do not move.
+    return {
+        'id': service_id, 'name': service_id, 'environment': 'staging',
+        'deployment_id': service_id + '-staging', 'component': 'api', 'owner': name + ' team',
+        'state': 'inventoried', 'evidence': [],
+        'otlp': {'enabled': False}, 'metrics': {'enabled': False, 'auth': 'bearer'},
+        'logs': {'enabled': False}, 'health': {'enabled': False},
+    }
+
 def outputs():
     source = synthetic_profile.outputs()
     registry = json.loads(source['config/synthetic/services.json'])
-    targets = {
-        'diddifree-id': ('DiddiFreeID team', 'diddi-auth-app-1:8000', '/metrics', '/health/ready'),
-        'diddisend': ('DiddiSend team', 'diddisend-backend-api-1:8000', '/internal/metrics', '/ready'),
-        'diddifood': ('diddifood team', 'diddifood-backend-api-1:8000', '/metrics', '/health/ready'),
-    }
+    registry['services'] += [appended('diddishop', 'DiddiShop'), appended('diddirewards', 'DiddiRewards')]
     for service in registry['services']:
-        if service['id'] in ('diddigo', 'diddipay', 'diddifood'):
-            service['otlp']['enabled'] = True
-            service['owner'] = service['id'] + ' team'
-        if service['id'] not in targets:
+        if service['id'] not in TARGETS:
             continue
-        owner, host, metrics, health = targets[service['id']]
-        service.update(owner=owner, state='inventoried')
-        service['otlp']['enabled'] = True
-        service['health'] = dict(enabled=True, url='http://' + host + health, isolated_network=True)
-        service['metrics'].update(enabled=service['id'] in ('diddisend', 'diddifood'), url='http://' + host + metrics, isolated_network=True)
-    # Public endpoints explicitly authorized for the staging MVP.
-    public_metrics = {
-        'diddifree-id': (18010, '/metrics'),
-        'diddigo': (18000, '/metrics'),
-        'diddipay': (48213, '/internal/metrics'),
-        'diddicomms': (8040, '/internal/metrics'),
-    }
-    for service in registry['services']:
-        if service['id'] in public_metrics:
-            port, path = public_metrics[service['id']]
-            service['owner'] = service['id'] + ' team'
-            service['metrics'].update(enabled=True, auth='bearer',
-                url='http://169.58.70.37:' + str(port) + path,
-                isolated_network=False, public_http_mvp=True)
+        host, ready, metrics = TARGETS[service['id']]
+        service['owner'] = service['owner'] or service['id'] + ' team'
+        service['otlp']['enabled'] = service['id'] in OTLP_SOURCES
+        service['health'] = dict(enabled=True, url='https://' + host + ready)
+        if metrics:
+            service['metrics'].update(enabled=True, auth='bearer', url='https://' + host + metrics)
     identity = next(s for s in registry['services'] if s['id'] == 'diddifree-id')
     identity['logs'] = {
         'enabled': True, 'otp_policy': 'allow-staging',
         'sources': [{'path': '/var/log/diddifree/observability-' + component + '.jsonl',
                      'component': component} for component in ('api', 'worker')],
     }
-    registry['services'].append({
-        'id':'diddishop', 'name':'diddishop', 'environment':'staging',
-        'deployment_id':'diddishop-staging', 'component':'api', 'owner':'DiddiShop team',
-        'state':'inventoried', 'evidence':[],
-        'otlp':{'enabled':True}, 'metrics':{'enabled':False,'auth':'bearer'},
-        'logs':{'enabled':False}, 'health':{'enabled':False},
-    })
     render.validate(registry)
     # Retain the authenticated synthetic exercise route used by the smoke test.
     nginx = render.nginx(registry)

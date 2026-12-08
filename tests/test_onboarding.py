@@ -13,44 +13,35 @@ class OnboardingTests(unittest.TestCase):
     def test_only_authorized_routes_and_health(self):
         output = onboarding_profile.outputs()
         registry = json.loads(output['config/onboarding/services.json'])
+        otlp = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
+                'diddifree-backoffice', 'diddishop'}
+        metrics = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
+                   'diddifree-backoffice', 'diddicomms'}
+        health = metrics | {'diddifiles', 'diddisupport', 'diddimap', 'diddishop', 'diddirewards'}
         for s in registry['services']:
-            if s['id'] in ('diddisend', 'diddifree-id'):
-                self.assertTrue(s['otlp']['enabled'])
-                self.assertTrue(s['health']['enabled'])
-                self.assertTrue(s['metrics']['enabled'])
-                self.assertEqual(s['logs']['enabled'], s['id'] == 'diddifree-id')
-                self.assertEqual(s['state'], 'inventoried')
-                for signal in ('logs', 'traces'):
-                    self.assertIn('location = /otlp/' + s['id'] + '/v1/' + signal, output['config/onboarding/nginx.conf'])
-            elif s['id'] == 'diddigo':
-                self.assertTrue(s['otlp']['enabled'])
-                self.assertTrue(s['metrics']['enabled'])
-                self.assertFalse(any(s[k]['enabled'] for k in ('health','logs')))
-            elif s['id'] == 'diddishop':
-                self.assertTrue(s['otlp']['enabled'])
-                self.assertFalse(s['metrics']['enabled'])
-                for signal in ('logs','traces'):
-                    self.assertIn('/otlp/diddishop/v1/' + signal, output['config/onboarding/nginx.conf'])
-            elif s['id'] == 'diddipay':
-                self.assertTrue(s['metrics']['enabled'])
-                self.assertTrue(s['otlp']['enabled'])
-                self.assertFalse(s['logs']['enabled'])
-                for signal in ('logs', 'traces'):
-                    self.assertIn('/otlp/diddipay/v1/' + signal, output['config/onboarding/nginx.conf'])
-            elif s['id'] == 'diddifood':
-                self.assertTrue(s['otlp']['enabled'])
-                self.assertTrue(s['metrics']['enabled'])
-                for signal in ('logs', 'traces'):
-                    self.assertIn('location = /otlp/diddifood/v1/' + signal, output['config/onboarding/nginx.conf'])
-            elif s['id'] == 'diddicomms':
-                self.assertTrue(s['metrics']['enabled'])
-                self.assertFalse(any(s[k]['enabled'] for k in ('health','otlp','logs')))
-            elif s['id'] != 'synthetic':
-                self.assertFalse(any(s[k]['enabled'] for k in ('otlp','health','metrics','logs')))
+            if s['id'] == 'synthetic':
+                continue
+            self.assertEqual(s['otlp']['enabled'], s['id'] in otlp, s['id'])
+            self.assertEqual(s['metrics']['enabled'], s['id'] in metrics, s['id'])
+            self.assertEqual(s['health']['enabled'], s['id'] in health, s['id'])
+            self.assertEqual(s['logs']['enabled'], s['id'] == 'diddifree-id', s['id'])
+            self.assertEqual(s['state'], 'inventoried')
+            for signal in ('logs', 'traces'):
+                route = 'location = /otlp/' + s['id'] + '/v1/' + signal
+                self.assertEqual(route in output['config/onboarding/nginx.conf'], s['id'] in otlp, route)
         self.assertEqual(output['config/onboarding/nginx.conf'].count('location = /synthetic-test'), 1)
         self.assertIn('http://diddi-observe-alloy-1:4402', output['config/onboarding/nginx.conf'])
         self.assertNotIn('http://alloy:', output['config/onboarding/nginx.conf'])
         self.assertIn('diddi-observe-blackbox-1:9115', output['config/onboarding/prometheus.yaml'])
+
+    def test_modules_are_collected_over_https_only(self):
+        registry = json.loads(onboarding_profile.outputs()['config/onboarding/services.json'])
+        for s in registry['services']:
+            if s['id'] == 'synthetic':
+                continue
+            for signal in ('metrics', 'health'):
+                if s[signal]['enabled']:
+                    self.assertTrue(s[signal]['url'].startswith('https://'), s['id'])
 
     def test_http_is_ingestion_only_and_published_on_dedicated_port(self):
         nginx = onboarding_profile.outputs()['config/onboarding/nginx.conf']
@@ -74,6 +65,7 @@ class OnboardingTests(unittest.TestCase):
     def test_public_http_exception_is_staging_only(self):
         registry = json.loads(onboarding_profile.outputs()['config/onboarding/services.json'])
         go = next(s for s in registry['services'] if s['id'] == 'diddigo')
+        go['metrics'].update(url='http://203.0.113.10:18000/metrics', public_http_mvp=True)
         render.validate(registry)
         go['environment'] = 'production'
         with self.assertRaises(ValueError):

@@ -322,6 +322,50 @@ otelcol.processor.transform "diddifood" {
 }
 
 
+otelcol.receiver.otlp "diddifree_backoffice" {
+  http { endpoint = "0.0.0.0:4410" }
+  output {
+    traces = [otelcol.processor.transform.diddifree_backoffice.input]
+    logs = [otelcol.processor.transform.diddifree_backoffice.input]
+  }
+}
+otelcol.processor.transform "diddifree_backoffice" {
+  error_mode = "propagate"
+  trace_statements {
+    context = "resource"
+    statements = ["set(attributes[\"service.namespace\"], \"diddi\")",
+      "set(attributes[\"service.name\"], \"diddifree-backoffice\")",
+      "set(attributes[\"deployment.environment.name\"], \"staging\")",
+      "set(attributes[\"diddi.deployment.id\"], \"diddifree-backoffice-staging\")",
+      "set(attributes[\"diddi.component\"], \"api\") where attributes[\"diddi.component\"] != \"api\" and attributes[\"diddi.component\"] != \"worker\" and attributes[\"diddi.component\"] != \"scheduler\" and attributes[\"diddi.component\"] != \"collector\" and attributes[\"diddi.component\"] != \"web\""]
+  }
+  log_statements {
+    context = "resource"
+    statements = ["set(attributes[\"service.namespace\"], \"diddi\")",
+      "set(attributes[\"service.name\"], \"diddifree-backoffice\")",
+      "set(attributes[\"deployment.environment.name\"], \"staging\")",
+      "set(attributes[\"diddi.deployment.id\"], \"diddifree-backoffice-staging\")",
+      "set(attributes[\"diddi.component\"], \"api\") where attributes[\"diddi.component\"] != \"api\" and attributes[\"diddi.component\"] != \"worker\" and attributes[\"diddi.component\"] != \"scheduler\" and attributes[\"diddi.component\"] != \"collector\" and attributes[\"diddi.component\"] != \"web\""]
+  }
+  trace_statements {
+    context = "span"
+    statements = [
+      "delete_matching_keys(attributes, \"(?i).*?(authorization|password|secret|token|cookie|email|phone|url.full|db.statement).*\")",
+    ]
+  }
+  log_statements {
+    context = "log"
+    statements = [
+      "delete_matching_keys(attributes, \"(?i).*?(authorization|password|secret|token|cookie|email|phone).*\")",
+    ]
+  }
+  output {
+    traces = [otelcol.processor.memory_limiter.bounded.input]
+    logs = [otelcol.processor.memory_limiter.bounded.input]
+  }
+}
+
+
 otelcol.receiver.otlp "synthetic" {
   http { endpoint = "0.0.0.0:4415" }
   output {

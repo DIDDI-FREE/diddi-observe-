@@ -65,14 +65,14 @@ scrape_configs:
       environment: staging
       deployment_id: observe-local
 - job_name: service-diddifree-id
-  scheme: http
+  scheme: https
   metrics_path: /metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddifree-id.metrics
   static_configs:
   - targets:
-    - 169.58.70.37:18010
+    - auth-staging.diddifree.com
     labels:
       service_name: diddifree-id
       environment: staging
@@ -86,7 +86,7 @@ scrape_configs:
     - http_ready
   static_configs:
   - targets:
-    - http://diddi-auth-app-1:8000/health/ready
+    - https://auth-staging.diddifree.com/health/ready
     labels:
       service_name: diddifree-id
       environment: staging
@@ -102,28 +102,51 @@ scrape_configs:
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
 - job_name: service-diddigo
-  scheme: http
+  scheme: https
   metrics_path: /metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddigo.metrics
   static_configs:
   - targets:
-    - 169.58.70.37:18000
+    - go-staging.diddifree.com
     labels:
       service_name: diddigo
       environment: staging
       deployment_id: diddigo-staging
       component: api
+- job_name: health-diddigo
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://go-staging.diddifree.com/ready
+    labels:
+      service_name: diddigo
+      environment: staging
+      deployment_id: diddigo-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
 - job_name: service-diddisend
-  scheme: http
+  scheme: https
   metrics_path: /internal/metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddisend.metrics
   static_configs:
   - targets:
-    - diddisend-backend-api-1:8000
+    - diddisend-api-staging.diddifree.com
     labels:
       service_name: diddisend
       environment: staging
@@ -137,7 +160,7 @@ scrape_configs:
     - http_ready
   static_configs:
   - targets:
-    - http://diddisend-backend-api-1:8000/ready
+    - https://diddisend-api-staging.diddifree.com/ready
     labels:
       service_name: diddisend
       environment: staging
@@ -153,42 +176,111 @@ scrape_configs:
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
 - job_name: service-diddipay
-  scheme: http
+  scheme: https
   metrics_path: /internal/metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddipay.metrics
   static_configs:
   - targets:
-    - 169.58.70.37:48213
+    - pay-api-staging.diddifree.com
     labels:
       service_name: diddipay
       environment: staging
       deployment_id: diddipay-staging
       component: api
+- job_name: health-diddipay
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://pay-api-staging.diddifree.com/payfund/v1/ready
+    labels:
+      service_name: diddipay
+      environment: staging
+      deployment_id: diddipay-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
 - job_name: service-diddicomms
-  scheme: http
+  scheme: https
   metrics_path: /internal/metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddicomms.metrics
   static_configs:
   - targets:
-    - 169.58.70.37:8040
+    - diddi-comm-staging.diddifree.com
     labels:
       service_name: diddicomms
       environment: staging
       deployment_id: diddicomms-staging
       component: api
+- job_name: health-diddicomms
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://diddi-comm-staging.diddifree.com/ready
+    labels:
+      service_name: diddicomms
+      environment: staging
+      deployment_id: diddicomms-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: health-diddifiles
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://diddifiles.diddifree.com/health/ready
+    labels:
+      service_name: diddifiles
+      environment: staging
+      deployment_id: diddifiles-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
 - job_name: service-diddifood
-  scheme: http
+  scheme: https
   metrics_path: /metrics
   sample_limit: 20000
   authorization:
     credentials_file: /run/secrets/diddifood.metrics
   static_configs:
   - targets:
-    - diddifood-backend-api-1:8000
+    - diddifood-backend-staging.diddifree.com
     labels:
       service_name: diddifood
       environment: staging
@@ -202,11 +294,94 @@ scrape_configs:
     - http_ready
   static_configs:
   - targets:
-    - http://diddifood-backend-api-1:8000/health/ready
+    - https://diddifood-backend-staging.diddifree.com/health/ready
     labels:
       service_name: diddifood
       environment: staging
       deployment_id: diddifood-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: health-diddisupport
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://support-backend-staging.diddifree.com/health/ready
+    labels:
+      service_name: diddisupport
+      environment: staging
+      deployment_id: diddisupport-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: health-diddimap
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://abidjanmaps-backend-staging.diddifree.com/api/v1/health
+    labels:
+      service_name: diddimap
+      environment: staging
+      deployment_id: diddimap-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddifree-backoffice
+  scheme: https
+  metrics_path: /metrics
+  sample_limit: 20000
+  authorization:
+    credentials_file: /run/secrets/diddifree-backoffice.metrics
+  static_configs:
+  - targets:
+    - admin-staging.diddifree.com
+    labels:
+      service_name: diddifree-backoffice
+      environment: staging
+      deployment_id: diddifree-backoffice-staging
+      component: api
+- job_name: health-diddifree-backoffice
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://admin-staging.diddifree.com/api/health/ready
+    labels:
+      service_name: diddifree-backoffice
+      environment: staging
+      deployment_id: diddifree-backoffice-staging
       component: api
   relabel_configs:
   - source_labels:
@@ -244,6 +419,52 @@ scrape_configs:
       service_name: synthetic
       environment: test
       deployment_id: observe-pilot
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: health-diddishop
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://diddishop-backend.diddifree.com/ready
+    labels:
+      service_name: diddishop
+      environment: staging
+      deployment_id: diddishop-staging
+      component: api
+  relabel_configs:
+  - source_labels:
+    - __address__
+    target_label: __param_target
+  - source_labels:
+    - __param_target
+    target_label: instance
+  - target_label: __address__
+    replacement: diddi-observe-blackbox-1:9115
+- job_name: health-diddirewards
+  scrape_interval: 30s
+  metrics_path: /probe
+  params:
+    module:
+    - http_ready
+  static_configs:
+  - targets:
+    - https://diddi-rewards-staging.diddifree.com/ready
+    labels:
+      service_name: diddirewards
+      environment: staging
+      deployment_id: diddirewards-staging
       component: api
   relabel_configs:
   - source_labels:
