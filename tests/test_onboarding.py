@@ -50,7 +50,11 @@ class OnboardingTests(unittest.TestCase):
         self.assertIn('location / { return 404; }', private)
         self.assertNotIn('grafana', private)
         config = yaml.safe_load(portainer.render())
-        self.assertIn('${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080', config['services']['gateway']['ports'])
+        gateway = config['services']['gateway']
+        self.assertNotIn('ports', gateway)
+        self.assertEqual(gateway['expose'], ['8443', '8080'])
+        self.assertIn('nginx-proxy-manager_default', gateway['networks'])
+        self.assertTrue(config['networks']['nginx-proxy-manager_default']['external'])
 
     def test_network_scope(self):
         cfg = yaml.safe_load(portainer.render())

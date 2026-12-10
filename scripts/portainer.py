@@ -15,7 +15,7 @@ def pilot_service():
         'logging': {'driver': 'json-file', 'options': {'max-size': '10m', 'max-file': '2'}},
     }
 
-def render():
+def render(live=True):
     config = yaml.safe_load((ROOT / 'compose.yaml').read_text())
     services = config['services']
     for name, service in services.items():
@@ -35,7 +35,8 @@ def render():
         'name': 'diddifree-id-observability-logs-staging', 'external': True,
     }
     services['gateway']['volumes'] += ['gateway-secret:/etc/nginx/tls:ro', 'gateway-secret:/etc/nginx/auth:ro']
-    services['gateway']['ports'].append('${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080')
+    if not live:
+        services['gateway']['ports'].append('${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080')
     services['prometheus']['volumes'].append('metrics-secret:/run/secrets:ro')
     init = services['init-storage']
     init['command'] = ['python', '/app/runtime_init.py']
@@ -68,7 +69,20 @@ def render():
         # The shared Redis network is only for scraping its exporters.
         for name in (('prometheus',) if key == 'redis' else ('prometheus', 'blackbox', 'gateway')):
             services[name]['networks'].append(network)
-    return yaml.safe_dump(config, sort_keys=False)
+    if not live:
+        return yaml.safe_dump(config, sort_keys=False)
+    # Live setup: the gateway is reached through Nginx Proxy Manager, nothing is published on the host.
+    gateway = services['gateway']
+    gateway.pop('ports')
+    gateway['expose'] = ['8443', '8080']
+    gateway['networks'].append('nginx-proxy-manager_default')
+    config['networks'] = {'nginx-proxy-manager_default': {'external': True}, **config['networks']}
+    text = yaml.safe_dump(config, sort_keys=False)
+    note = ('    # Not published on the host. To publish again, replace expose by:\n'
+            '    # ports:\n'
+            '    # - ${OBSERVE_BIND:-127.0.0.1}:${OBSERVE_PORT:-19443}:8443\n'
+            '    # - ${OBSERVE_HTTP_BIND:-0.0.0.0}:${OBSERVE_HTTP_PORT:-19480}:8080\n')
+    return text.replace('    expose:\n', note + '    expose:\n', 1)
 
 if __name__ == '__main__':
     path = ROOT / 'compose.portainer.yaml'

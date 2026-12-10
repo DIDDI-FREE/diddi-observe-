@@ -24,7 +24,7 @@ def outputs():
       proxy_pass http://synthetic:8000/exercise;
     }
     location /otlp/''')
-    config = yaml.safe_load(portainer.render())
+    config = yaml.safe_load(portainer.render(live=False))
     config['services']['alloy']['volumes'].remove('id-observability-logs:/var/log/diddifree:ro')
     config['volumes'].pop('id-observability-logs')
     for name in ('prometheus', 'alloy', 'gateway', 'registry', 'init-storage'):
