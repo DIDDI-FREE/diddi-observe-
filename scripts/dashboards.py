@@ -87,14 +87,20 @@ def main():
          'jsonData':{'tracesToLogsV2':{'datasourceUid':'loki','spanStartTimeShift':'-5m','spanEndTimeShift':'5m','filterByTraceID':True,'filterBySpanID':False,'tags':[{'key':'service.name','value':'service_name'}]}}}]}
     files={'datasources/sources.yaml':sources,'dashboards/provider.yaml':{'apiVersion':1,'providers':[{'name':'DIDDI','folder':'DIDDI','type':'file','disableDeletion':False,'updateIntervalSeconds':30,'allowUiUpdates':False,'options':{'path':'/var/lib/grafana/dashboards'}}]}}
     rules=[]
+    cache='{job="service-diddi-general-redis-cache"}'
+    # Ratio only where a memory limit is set (max > 0), so no limit never fires.
+    used=f'redis_memory_used_bytes{cache} / (redis_memory_max_bytes{cache} > 0)'
     specs=[('target-down','Cible inaccessible','up == 0','2m'),
            ('readiness-down','Service indisponible','probe_success == 0','2m'),
            ('telemetry-loss','Perte de télémétrie','sum by (service_name,environment) (rate(diddi_telemetry_dropped_total[5m])) > 0','5m'),
-           ('missing-scrape','Source métriques absente','diddi_observe_collection_enabled{signal="metrics"} == 1 unless on(service_name,environment,deployment_id,component) up{job=~"service-.*"}','2m')]
-    for uid,title,expr,duration in specs:
+           ('missing-scrape','Source métriques absente','diddi_observe_collection_enabled{signal="metrics"} == 1 unless on(service_name,environment,deployment_id,component) up{job=~"service-.*"}','2m'),
+           ('redis-cache-memory-70','Redis cache : mémoire > 70 %',used+' > 0.70','5m','warning'),
+           ('redis-cache-memory-85','Redis cache : mémoire > 85 %',used+' > 0.85','5m','critical'),
+           ('redis-cache-evictions','Redis cache : clés évincées (données perdues)',f'increase(redis_evicted_keys_total{cache}[10m]) > 0','0s','critical')]
+    for uid,title,expr,duration,*sev in specs:
         rules.append({'uid':uid,'title':title,'condition':'B','for':duration,'noDataState':'OK','execErrState':'Error',
                       'annotations':{'summary':title,'runbook_url':'https://github.com/DIDDI-FREE/diddi-observe-/blob/main/docs/RUNBOOK.md'},
-                      'labels':{'severity':'warning','owner':'diddi-observe'},
+                      'labels':{'severity':(sev or ['warning'])[0],'owner':'diddi-observe'},
                       'data':[{'refId':'A','relativeTimeRange':{'from':300,'to':0},'datasourceUid':'prometheus',
                                'model':{'refId':'A','expr':expr,'instant':True,'range':False,'intervalMs':1000,'maxDataPoints':43200}},
                               {'refId':'B','relativeTimeRange':{'from':0,'to':0},'datasourceUid':'__expr__',
