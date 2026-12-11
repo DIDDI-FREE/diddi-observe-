@@ -450,11 +450,12 @@
       "state": "inventoried",
       "evidence": [],
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "metrics": {
-        "enabled": false,
-        "auth": "bearer"
+        "enabled": true,
+        "auth": "bearer",
+        "url": "https://diddi-rewards-staging.diddifree.com/internal/metrics"
       },
       "logs": {
         "enabled": false

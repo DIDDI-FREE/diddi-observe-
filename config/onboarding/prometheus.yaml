@@ -452,6 +452,20 @@ scrape_configs:
     target_label: instance
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddirewards
+  scheme: https
+  metrics_path: /internal/metrics
+  sample_limit: 20000
+  authorization:
+    credentials_file: /run/secrets/diddirewards.metrics
+  static_configs:
+  - targets:
+    - diddi-rewards-staging.diddifree.com
+    labels:
+      service_name: diddirewards
+      environment: staging
+      deployment_id: diddirewards-staging
+      component: api
 - job_name: health-diddirewards
   scrape_interval: 30s
   metrics_path: /probe
