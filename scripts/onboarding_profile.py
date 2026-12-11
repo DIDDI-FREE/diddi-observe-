@@ -36,11 +36,11 @@ TARGETS = {
     'diddisupport': ('support-backend-staging.diddifree.com', '/health/ready', None),
     'diddimap': ('abidjanmaps-backend-staging.diddifree.com', '/api/v1/health', None),
     'diddishop': ('diddishop-backend.diddifree.com', '/ready', None),
-    'diddirewards': ('diddi-rewards-staging.diddifree.com', '/ready', None),
+    'diddirewards': ('diddi-rewards-staging.diddifree.com', '/ready', '/internal/metrics'),
 }
 # Each of these needs its own key in OTLP_PASSWORDS_JSON, or the stack does not start.
 OTLP_SOURCES = ('diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
-                'diddifree-backoffice', 'diddishop')
+                'diddifree-backoffice', 'diddishop', 'diddirewards')
 
 def appended(service_id, name):
     # Appended after the base registry so existing Alloy receiver ports do not move.
