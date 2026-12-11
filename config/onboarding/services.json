@@ -208,7 +208,7 @@
         "known_path": ""
       },
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "logs": {
         "enabled": false

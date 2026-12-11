@@ -14,7 +14,7 @@ class OnboardingTests(unittest.TestCase):
         output = onboarding_profile.outputs()
         registry = json.loads(output['config/onboarding/services.json'])
         otlp = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
-                'diddifree-backoffice', 'diddishop', 'diddirewards'}
+                'diddifree-backoffice', 'diddishop', 'diddirewards', 'diddisupport'}
         metrics = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
                    'diddifree-backoffice', 'diddicomms', 'diddirewards'}
         health = metrics | {'diddifiles', 'diddisupport', 'diddimap', 'diddishop', 'diddirewards'}
