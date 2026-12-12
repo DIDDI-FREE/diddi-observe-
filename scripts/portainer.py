@@ -76,7 +76,10 @@ def render(live=True):
     gateway.pop('ports')
     gateway['expose'] = ['8443', '8080']
     gateway['networks'].append('nginx-proxy-manager_default')
-    config['networks'] = {'nginx-proxy-manager_default': {'external': True}, **config['networks']}
+    # Prometheus only: scrape the Support outbox worker, which has no auth (ticket 579).
+    services['prometheus']['networks'].append('diddi-support_default')
+    config['networks'] = {'nginx-proxy-manager_default': {'external': True},
+                          'diddi-support_default': {'external': True}, **config['networks']}
     text = yaml.safe_dump(config, sort_keys=False)
     note = ('    # Not published on the host. To publish again, replace expose by:\n'
             '    # ports:\n'

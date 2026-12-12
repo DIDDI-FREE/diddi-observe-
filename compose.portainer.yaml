@@ -36,6 +36,7 @@ services:
     - source-id
     - source-send
     - source-redis
+    - diddi-support_default
     volumes:
     - prometheus-data:/prometheus
     - metrics-secret:/run/secrets:ro
@@ -290,6 +291,8 @@ services:
     - synthetic
 networks:
   nginx-proxy-manager_default:
+    external: true
+  diddi-support_default:
     external: true
   backend:
     internal: true

@@ -20,6 +20,14 @@ def prometheus_with_redis(registry):
             'static_configs': [{'targets': [host + ':9121'], 'labels': {
                 'service_name': 'diddi-general-redis', 'environment': 'staging',
                 'deployment_id': 'diddi-general-redis-staging', 'component': component}}]})
+    # The Support outbox worker serves metrics without auth (prometheus_client), only on
+    # the private diddi-support_default network; never published on the host (ticket 207).
+    config['scrape_configs'].append({
+        'job_name': 'service-diddisupport-worker',
+        'metrics_path': '/metrics', 'sample_limit': 20000,
+        'static_configs': [{'targets': ['diddi-support-support-outbox-worker-1:9105'], 'labels': {
+            'service_name': 'diddisupport', 'environment': 'staging',
+            'deployment_id': 'diddisupport-staging', 'component': 'worker'}}]})
     return config
 
 # Every module is collected on its public HTTPS name (certificate verified).
@@ -33,7 +41,7 @@ TARGETS = {
     'diddifood': ('diddifood-backend-staging.diddifree.com', '/health/ready', '/metrics'),
     'diddifree-backoffice': ('admin-staging.diddifree.com', '/api/health/ready', '/metrics'),
     'diddifiles': ('diddifiles.diddifree.com', '/health/ready', None),
-    'diddisupport': ('support-backend-staging.diddifree.com', '/health/ready', None),
+    'diddisupport': ('support-backend-staging.diddifree.com', '/health/ready', '/metrics'),
     'diddimap': ('abidjanmaps-backend-staging.diddifree.com', '/api/v1/health', None),
     'diddishop': ('diddishop-backend.diddifree.com', '/ready', None),
     'diddirewards': ('diddi-rewards-staging.diddifree.com', '/ready', '/internal/metrics'),
@@ -41,7 +49,7 @@ TARGETS = {
 # Each of these needs its own key in OTLP_PASSWORDS_JSON, or the stack does not start.
 OTLP_SOURCES = ('diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
                 'diddifree-backoffice', 'diddishop', 'diddirewards',
-                'diddisupport')
+                'diddisupport', 'diddicomms')
 
 def appended(service_id, name):
     # Appended after the base registry so existing Alloy receiver ports do not move.
