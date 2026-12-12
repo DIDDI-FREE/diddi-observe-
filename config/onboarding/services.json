@@ -132,7 +132,7 @@
         "url": "https://diddi-comm-staging.diddifree.com/internal/metrics"
       },
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "logs": {
         "enabled": false
@@ -203,9 +203,10 @@
       "state": "inventoried",
       "evidence": [],
       "metrics": {
-        "enabled": false,
+        "enabled": true,
         "auth": "bearer",
-        "known_path": ""
+        "known_path": "",
+        "url": "https://support-backend-staging.diddifree.com/metrics"
       },
       "otlp": {
         "enabled": true

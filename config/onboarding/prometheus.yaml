@@ -309,6 +309,20 @@ scrape_configs:
     target_label: instance
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddisupport
+  scheme: https
+  metrics_path: /metrics
+  sample_limit: 20000
+  authorization:
+    credentials_file: /run/secrets/diddisupport.metrics
+  static_configs:
+  - targets:
+    - support-backend-staging.diddifree.com
+    labels:
+      service_name: diddisupport
+      environment: staging
+      deployment_id: diddisupport-staging
+      component: api
 - job_name: health-diddisupport
   scrape_interval: 30s
   metrics_path: /probe
@@ -511,3 +525,14 @@ scrape_configs:
       environment: staging
       deployment_id: diddi-general-redis-staging
       component: redis-cache
+- job_name: service-diddisupport-worker
+  metrics_path: /metrics
+  sample_limit: 20000
+  static_configs:
+  - targets:
+    - diddi-support-support-outbox-worker-1:9105
+    labels:
+      service_name: diddisupport
+      environment: staging
+      deployment_id: diddisupport-staging
+      component: worker

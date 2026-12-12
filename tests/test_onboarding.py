@@ -14,9 +14,10 @@ class OnboardingTests(unittest.TestCase):
         output = onboarding_profile.outputs()
         registry = json.loads(output['config/onboarding/services.json'])
         otlp = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
-                'diddifree-backoffice', 'diddishop', 'diddirewards', 'diddisupport'}
+                'diddifree-backoffice', 'diddishop', 'diddirewards', 'diddisupport',
+                'diddicomms'}
         metrics = {'diddifree-id', 'diddigo', 'diddisend', 'diddipay', 'diddifood',
-                   'diddifree-backoffice', 'diddicomms', 'diddirewards'}
+                   'diddifree-backoffice', 'diddicomms', 'diddirewards', 'diddisupport'}
         health = metrics | {'diddifiles', 'diddisupport', 'diddimap', 'diddishop', 'diddirewards'}
         for s in registry['services']:
             if s['id'] == 'synthetic':
@@ -109,3 +110,14 @@ class OnboardingTests(unittest.TestCase):
         for name in ('gateway', 'blackbox', 'grafana', 'loki', 'tempo', 'alloy'):
             self.assertNotIn('source-redis', cfg['services'][name]['networks'])
 
+    def test_support_worker_scraped_on_private_network_only(self):
+        cfg = yaml.safe_load(onboarding_profile.outputs()['config/onboarding/prometheus.yaml'])
+        job = next(j for j in cfg['scrape_configs'] if j['job_name'] == 'service-diddisupport-worker')
+        self.assertNotIn('authorization', job)
+        self.assertEqual(job['static_configs'][0]['targets'], ['diddi-support-support-outbox-worker-1:9105'])
+        compose = yaml.safe_load(portainer.render())
+        self.assertIn('diddi-support_default', compose['services']['prometheus']['networks'])
+        self.assertTrue(compose['networks']['diddi-support_default']['external'])
+        for name, service in compose['services'].items():
+            if name != 'prometheus':
+                self.assertNotIn('diddi-support_default', service.get('networks', []), name)
