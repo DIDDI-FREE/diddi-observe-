@@ -249,6 +249,20 @@ scrape_configs:
     target_label: instance
   - target_label: __address__
     replacement: diddi-observe-blackbox-1:9115
+- job_name: service-diddifiles
+  scheme: https
+  metrics_path: /metrics
+  sample_limit: 20000
+  authorization:
+    credentials_file: /run/secrets/diddifiles.metrics
+  static_configs:
+  - targets:
+    - diddifiles.diddifree.com
+    labels:
+      service_name: diddifiles
+      environment: staging
+      deployment_id: diddifiles-staging
+      component: api
 - job_name: health-diddifiles
   scrape_interval: 30s
   metrics_path: /probe
