@@ -152,12 +152,13 @@
       "state": "inventoried",
       "evidence": [],
       "metrics": {
-        "enabled": false,
+        "enabled": true,
         "auth": "bearer",
-        "known_path": "/metrics"
+        "known_path": "/metrics",
+        "url": "https://diddifiles.diddifree.com/metrics"
       },
       "otlp": {
-        "enabled": false
+        "enabled": true
       },
       "logs": {
         "enabled": false
